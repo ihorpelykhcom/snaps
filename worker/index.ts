@@ -101,6 +101,50 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS })
     }
 
+    if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname.startsWith('/mockups/')) {
+      if (env.MOCKUPS) {
+        let key: string
+        try {
+          key = decodeURIComponent(url.pathname.slice('/mockups/'.length))
+        } catch {
+          return new Response('Bad Request', { status: 400, headers: SECURITY_HEADERS })
+        }
+        if (!key || key.includes('..') || key.startsWith('/')) {
+          return new Response('Bad Request', { status: 400, headers: SECURITY_HEADERS })
+        }
+        const obj = request.method === 'HEAD' ? await env.MOCKUPS.head(key) : await env.MOCKUPS.get(key)
+        if (!obj) {
+          return env.ASSETS.fetch(request)
+        }
+        const ifNoneMatch = request.headers.get('If-None-Match')
+        const headers = new Headers({
+          ...CORS_HEADERS,
+          ...SECURITY_HEADERS,
+          'Cache-Control': obj.httpMetadata?.cacheControl ?? 'public, max-age=31536000, immutable',
+          'ETag': obj.httpEtag,
+        })
+        if (obj.httpMetadata?.contentType) {
+          headers.set('Content-Type', obj.httpMetadata.contentType)
+        } else {
+          const lower = key.toLowerCase()
+          if (lower.endsWith('.png')) headers.set('Content-Type', 'image/png')
+          else if (lower.endsWith('.webp')) headers.set('Content-Type', 'image/webp')
+          else if (lower.endsWith('.svg')) headers.set('Content-Type', 'image/svg+xml')
+          else if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) headers.set('Content-Type', 'image/jpeg')
+          else if (lower.endsWith('.avif')) headers.set('Content-Type', 'image/avif')
+          else headers.set('Content-Type', 'application/octet-stream')
+        }
+        if (ifNoneMatch && ifNoneMatch === obj.httpEtag) {
+          return new Response(null, { status: 304, headers })
+        }
+        if (request.method === 'HEAD') {
+          return new Response(null, { status: 200, headers })
+        }
+        return new Response((obj as R2ObjectBody).body, { status: 200, headers })
+      }
+      return env.ASSETS.fetch(request)
+    }
+
     if (request.method === 'GET' && url.pathname === '/cli') {
       return new Response(buildCliInstallerScript(url.origin), {
         status: 200,

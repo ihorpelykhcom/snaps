@@ -2,6 +2,8 @@ export interface WorkerEnv {
   ASSETS: {
     fetch: (request: Request | string) => Promise<Response>
   }
+  /** Optional R2 bucket serving device mockup frames under /mockups/*. */
+  MOCKUPS?: R2Bucket
   /** Optional secret token for owner/pro CLI & MCP access (set via `wrangler secret put SNAPS_API_KEY`). */
   SNAPS_API_KEY?: string
   /** Set to "true" to lock /v1/render & /mcp to authenticated callers only. */
