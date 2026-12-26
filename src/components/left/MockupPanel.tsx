@@ -18,6 +18,7 @@ import {
   getModelResolution,
 } from '@/data/presets'
 import type { DeviceItem, ImageFitMode } from '@/types/editor'
+import { resolveMockupUrl } from '@/utils/mockupUrl'
 import { DevicePickerModal } from './DevicePickerModal'
 import { DeviceSlotList } from './DeviceSlotList'
 import { DeviceStyleControls } from './DeviceStyleControls'
@@ -97,7 +98,7 @@ export function MockupPanel({
           <div className="flex h-9 w-11 shrink-0 items-center justify-center rounded-lg bg-neutral-900/80 p-1">
             {catalogVariant ? (
               <img
-                src={catalogVariant.imageSrc}
+                src={resolveMockupUrl(catalogVariant.imageSrc)}
                 alt={getModelLabel(selected.modelId)}
                 className="h-full w-full object-contain"
               />
@@ -145,14 +146,18 @@ export function MockupPanel({
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="group relative flex h-24 w-full items-center justify-center overflow-hidden rounded-xl border border-dashed border-white/15 bg-white/[0.03] transition-colors hover:border-white/30 hover:bg-white/[0.06]"
+          className={`group relative flex w-full items-center justify-center overflow-hidden rounded-xl border transition-colors ${
+            selected.imageUrl
+              ? 'border-white/12 bg-black/30 hover:border-white/25'
+              : 'h-24 border-dashed border-white/15 bg-white/[0.03] hover:border-white/30 hover:bg-white/[0.06]'
+          }`}
         >
           {selected.imageUrl ? (
             <>
               <img
                 src={selected.imageUrl}
                 alt="Uploaded media"
-                className="h-full w-full object-cover object-top"
+                className="block h-auto w-full"
               />
               <div className="absolute inset-0 flex items-center justify-center bg-black/55 opacity-0 transition-opacity group-hover:opacity-100">
                 <span className="rounded-lg bg-white/15 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm">

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createDemoSlides } from '@/data/demoShowcase'
 import { createDefaultState } from '@/data/presets'
 import type {
   BackgroundConfig,
@@ -59,20 +58,16 @@ function loadInitialWorkspaceWithHash(): WorkspaceState {
   }
 }
 
-export function useEditorState(initialDemo = false) {
+export function useEditorState() {
   const [history, setHistory] = useState<HistoryState>(() => ({
     past: [],
-    present: initialDemo
-      ? { slides: createDemoSlides(), activeSlideIndex: 0 }
-      : loadInitialWorkspaceWithHash(),
+    present: loadInitialWorkspaceWithHash(),
     future: [],
   }))
   const [savedPresets, setSavedPresets] = useState<SavedPreset[]>(() => loadSavedPresets())
-  const prevDemoRef = useRef(initialDemo)
   const restoredImagesRef = useRef<string[]>([])
 
   useEffect(() => {
-    if (initialDemo) return
     let cancelled = false
     void restoreWorkspaceImages(history.present).then((items) => {
       if (cancelled || items.length === 0) {
@@ -99,7 +94,7 @@ export function useEditorState(initialDemo = false) {
       cancelled = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialDemo])
+  }, [])
 
   useEffect(() => {
     const urls = restoredImagesRef.current
@@ -109,24 +104,14 @@ export function useEditorState(initialDemo = false) {
     }
   }, [])
 
-  useEffect(() => {
-    if (prevDemoRef.current === initialDemo) return
-    prevDemoRef.current = initialDemo
-    const nextPresent = initialDemo
-      ? { slides: createDemoSlides(), activeSlideIndex: 0 }
-      : loadInitialWorkspace()
-    queueMicrotask(() => setHistory({ past: [], present: nextPresent, future: [] }))
-  }, [initialDemo])
-
   const workspace = history.present
   const state = workspace.slides[workspace.activeSlideIndex] ?? workspace.slides[0]
   const canUndo = history.past.length > 0
   const canRedo = history.future.length > 0
 
   useEffect(() => {
-    if (initialDemo) return
     saveWorkspaceToStorage(workspace)
-  }, [initialDemo, workspace])
+  }, [workspace])
 
   useEffect(() => {
     savePresetsToStorage(savedPresets)
@@ -212,10 +197,6 @@ export function useEditorState(initialDemo = false) {
     [commitWorkspace],
   )
 
-  const loadDemoShowcase = useCallback(() => {
-    commitWorkspace(() => ({ slides: createDemoSlides(), activeSlideIndex: 0 }))
-  }, [commitWorkspace])
-
   const resetShot = useCallback(() => {
     void clearAllImageBlobs()
     commitWorkspace(() => ({ slides: [createDefaultState()], activeSlideIndex: 0 }))
@@ -281,7 +262,7 @@ export function useEditorState(initialDemo = false) {
   return {
     state, slides: workspace.slides, activeSlideIndex: workspace.activeSlideIndex,
     savedPresets, canUndo, canRedo, undo, redo,
-    selectSlide, addSlide, deleteSlide, loadDemoShowcase, resetShot,
+    selectSlide, addSlide, deleteSlide, resetShot,
     setCanvasSize: useCallback((c: CanvasSizeConfig) => commit((s) => ({ ...s, canvasSize: c })), [commit]),
     updateBackground: useCallback((p: Partial<BackgroundConfig>) => commit((s) => ({ ...s, background: { ...s.background, ...p } })), [commit]),
     updateMagicColor: useCallback((i: number, c: string) => commit((s) => updateMagicColorInState(s, i, c)), [commit]),

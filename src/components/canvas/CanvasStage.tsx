@@ -22,8 +22,8 @@ interface SceneCanvasProps {
 
 const DESIGN_BASE = 1200
 
-function getBackgroundStyle(bg: BackgroundConfig, hiRes: boolean): CSSProperties {
-  if (bg.kind === 'transparent') {
+function getBackgroundStyle(bg: BackgroundConfig, hiRes: boolean, hasUploadedImage: boolean): CSSProperties {
+  if (bg.kind === 'transparent' || !hasUploadedImage) {
     return { backgroundColor: 'transparent' }
   }
   return { background: getMagicBackgroundCss(bg.magicColors, bg.magicPresetId, hiRes, bg.magicVariant ?? 0) }
@@ -81,6 +81,7 @@ export function SceneCanvas({
   const displayScale = containerWidth > 0 ? containerWidth / designWidth : 1
 
   const visibleDevices = state.devices.filter((d) => d.visible)
+  const hasUploadedImage = state.devices.some((d) => Boolean(d.imageUrl))
   const rawCanvasAspect = ratio.width / Math.max(1, ratio.height)
 
   const hasTilt =
@@ -240,7 +241,7 @@ export function SceneCanvas({
       <div
         ref={canvasRef ?? localRootRef}
         className="relative flex h-full w-full items-center justify-center overflow-hidden"
-        style={getBackgroundStyle(bg, interactive)}
+        style={getBackgroundStyle(bg, interactive, hasUploadedImage)}
       >
         {/* Scene Content */}
         <div

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { findCatalogModel, findCatalogVariant, getModelLabel } from '@/data/presets'
 import type { DeviceItem, ImageFitMode, ShadowPreset } from '@/types/editor'
+import { resolveMockupUrl } from '@/utils/mockupUrl'
 import { VirtualDeviceFrame } from './VirtualDeviceFrame'
 
 interface DeviceFrameProps {
@@ -168,7 +169,7 @@ export function DeviceFrame({
         {/* User Screenshot / Screen Layer positioned behind the PNG bezel */}
         <div
           className={`absolute overflow-hidden bg-neutral-950 ${
-            isDragTarget ? 'ring-2 ring-blue-400' : ''
+            isDragTarget ? 'ring-2 ring-white/60' : ''
           }`}
           style={{
             left: `${screen.left}%`,
@@ -189,7 +190,8 @@ export function DeviceFrame({
 
         {/* High-res PNG Device Frame overlaid on top */}
         <img
-          src={imageSrc}
+          src={resolveMockupUrl(imageSrc)}
+          crossOrigin="anonymous"
           alt={`${catalogModel.name} ${catalogVariant.label}`}
           className="pointer-events-none relative z-10 h-full w-full select-none object-contain"
           draggable={false}
@@ -201,7 +203,7 @@ export function DeviceFrame({
   const shadow = getBoxShadow(device.shadow, device.shadowOpacity)
   const wrapperClass = interactive
     ? `relative select-none ${
-        isSelected ? 'ring-2 ring-blue-500/80 ring-offset-2 ring-offset-transparent rounded-2xl' : ''
+        isSelected ? 'ring-2 ring-white/60 ring-offset-2 ring-offset-transparent rounded-2xl' : ''
       }`
     : 'relative select-none'
 

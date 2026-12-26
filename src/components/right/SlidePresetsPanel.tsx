@@ -48,7 +48,7 @@ export function SlidePresetsPanel({
           onClick={() => onUpdateBackground({ kind: 'magic' })}
           className="mt-4 flex items-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.06] px-3 py-1.5 text-[11px] font-medium text-neutral-200 transition-colors hover:bg-white/[0.12]"
         >
-          <Sparkles className="h-3.5 w-3.5 text-pink-400" />
+          <Sparkles className="h-3.5 w-3.5 text-neutral-200" />
           <span>Switch to Magic</span>
         </button>
       </div>

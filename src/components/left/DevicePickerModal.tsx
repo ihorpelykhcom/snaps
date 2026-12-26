@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   Laptop,
   LayoutGrid,
@@ -9,6 +10,7 @@ import {
 } from 'lucide-react'
 import { MOCKUP_CATALOG, type MockupModel } from '@/data/mockupCatalog'
 import { formatLogicalResolution } from '@/data/presets'
+import { resolveMockupUrl } from '@/utils/mockupUrl'
 import { VirtualFrameCards } from './VirtualFrameCards'
 
 type PickerCategory = 'all' | 'phone' | 'tablet' | 'laptop' | 'desktop' | 'frames'
@@ -95,13 +97,13 @@ export function DevicePickerModal({
 
   const showVirtualFrames = activeCategory === 'all' || activeCategory === 'frames'
 
-  return (
+  return createPortal(
     <>
       {/* Click-outside backdrop */}
       <div className="fixed inset-0 z-40" onClick={onClose} />
 
       {/* Floating Picker Panel beside the left sidebar */}
-      <div className="fixed top-2.5 left-[276px] z-50 flex max-h-[calc(100vh-20px)] w-[440px] flex-col overflow-hidden rounded-2xl border border-white/12 bg-[#141416] shadow-[0_24px_80px_rgba(0,0,0,0.75)]">
+      <div className="fixed top-3 left-[292px] z-50 flex max-h-[calc(100vh-24px)] w-[440px] flex-col overflow-hidden rounded-2xl border border-white/12 bg-[#141416] shadow-[0_24px_80px_rgba(0,0,0,0.75)]">
         {/* Category Pill Bar */}
         <div className="flex items-center gap-1.5 border-b border-white/[0.07] p-3">
           {CATEGORY_TABS.map(({ id, label, icon: Icon }) => {
@@ -172,7 +174,7 @@ export function DevicePickerModal({
                 {/* Device Preview */}
                 <div className="my-4 flex h-28 items-center justify-center">
                   <img
-                    src={activeVariant.imageSrc}
+                    src={resolveMockupUrl(activeVariant.imageSrc)}
                     alt={model.name}
                     className="max-h-full max-w-full object-contain transition-transform duration-150 group-hover:scale-[1.03]"
                     loading="lazy"
@@ -201,7 +203,7 @@ export function DevicePickerModal({
                         }`}
                       >
                         <img
-                          src={variant.imageSrc}
+                          src={resolveMockupUrl(variant.imageSrc)}
                           alt={variant.label}
                           className="h-full w-full object-contain"
                           loading="lazy"
@@ -229,6 +231,7 @@ export function DevicePickerModal({
           )}
         </div>
       </div>
-    </>
+    </>,
+    document.body,
   )
 }

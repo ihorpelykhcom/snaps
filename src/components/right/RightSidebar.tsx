@@ -73,8 +73,8 @@ export function RightSidebar({
   }
 
   return (
-    <aside className="relative flex h-full w-[256px] shrink-0 flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-[#141416]">
-      <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] px-3 py-2.5">
+    <aside className="relative flex h-full w-[268px] shrink-0 flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111114] shadow-[0_12px_40px_rgba(0,0,0,0.5)] ring-1 ring-inset ring-white/[0.03]">
+      <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] px-3.5 py-3">
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -82,7 +82,7 @@ export function RightSidebar({
             title="Copy PNG to clipboard"
             onClick={onCopyToClipboard}
             disabled={isExporting}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-white/[0.07] hover:text-white disabled:opacity-50"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-400 transition-all duration-150 ease-out hover:bg-white/[0.08] hover:text-white active:scale-95 disabled:opacity-50"
           >
             {copiedFeedback ? (
               <Check className="h-4 w-4 text-emerald-400" />
@@ -95,7 +95,7 @@ export function RightSidebar({
             aria-label="Reset zoom and position"
             title="Reset zoom & position"
             onClick={handleResetTransform}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-white/[0.07] hover:text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-400 transition-all duration-150 ease-out hover:bg-white/[0.08] hover:text-white active:scale-95"
           >
             <Maximize2 className="h-3.5 w-3.5" />
           </button>
@@ -104,7 +104,7 @@ export function RightSidebar({
         <button
           type="button"
           onClick={() => setExportOpen((v) => !v)}
-          className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.08] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/[0.14]"
+          className="flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-950 shadow-xs transition-all duration-150 ease-out hover:bg-neutral-200 active:scale-[0.98]"
         >
           <Upload className="h-3.5 w-3.5" />
           <span>Export</span>

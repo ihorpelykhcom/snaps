@@ -73,11 +73,11 @@ export function LeftSidebar({
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [confirmResetOpen])
 
-  const tabs: { id: LeftTab; label: string; icon: typeof Frame; activeColor: string }[] = [
-    { id: 'slide', label: 'Slide', icon: Frame, activeColor: 'text-amber-400' },
-    { id: 'mockup', label: 'Mockup', icon: Laptop, activeColor: 'text-blue-400' },
-    { id: 'text', label: 'Text', icon: Type, activeColor: 'text-pink-400' },
-    { id: 'callout', label: 'Callout', icon: Focus, activeColor: 'text-emerald-400' },
+  const tabs: { id: LeftTab; label: string; icon: typeof Frame }[] = [
+    { id: 'slide', label: 'Slide', icon: Frame },
+    { id: 'mockup', label: 'Mockup', icon: Laptop },
+    { id: 'text', label: 'Text', icon: Type },
+    { id: 'callout', label: 'Callout', icon: Focus },
   ]
 
   const hasUploadedImage = state.devices.some((d) => Boolean(d.imageUrl))
@@ -92,9 +92,9 @@ export function LeftSidebar({
   }
 
   return (
-    <aside className="flex h-full w-[256px] shrink-0 flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-[#141416]">
+    <aside className="flex h-full w-[268px] shrink-0 flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111114] shadow-[0_12px_40px_rgba(0,0,0,0.5)] ring-1 ring-inset ring-white/[0.03]">
       {/* Top Bar */}
-      <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] px-3 py-2.5">
+      <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] px-3.5 py-3">
         <div className="flex items-center gap-2">
           <img
             src="/favicon.svg"
@@ -107,7 +107,7 @@ export function LeftSidebar({
         <button
           type="button"
           onClick={handleNewShotClick}
-          className="flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-neutral-950 transition-colors hover:bg-neutral-200"
+          className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.05] px-2.5 py-1.5 text-xs font-medium text-neutral-200 transition-all duration-150 ease-out hover:border-white/20 hover:bg-white/[0.1] hover:text-white active:scale-[0.98]"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>New shot</span>
@@ -115,25 +115,27 @@ export function LeftSidebar({
       </div>
 
       {/* Mode Tabs */}
-      <div className="grid grid-cols-4 gap-1 border-b border-white/[0.06] p-2">
-        {tabs.map(({ id, label, icon: Icon, activeColor }) => {
-          const active = activeTab === id
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => onTabChange(id)}
-              className={`flex flex-col items-center gap-1 rounded-xl py-2 text-[11px] font-medium transition-colors ${
-                active
-                  ? `bg-white/[0.08] ${activeColor}`
-                  : 'text-neutral-500 hover:bg-white/[0.04] hover:text-neutral-300'
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              <span>{label}</span>
-            </button>
-          )
-        })}
+      <div className="border-b border-white/[0.06] p-2">
+        <div className="grid grid-cols-4 gap-1 rounded-xl bg-white/[0.03] p-1">
+          {tabs.map(({ id, label, icon: Icon }) => {
+            const active = activeTab === id
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => onTabChange(id)}
+                className={`flex flex-col items-center gap-1 rounded-lg py-1.5 text-[11px] font-medium transition-all duration-150 ease-out active:scale-[0.97] ${
+                  active
+                    ? 'bg-white text-neutral-950 shadow-xs'
+                    : 'text-neutral-400 hover:bg-white/[0.05] hover:text-neutral-200'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span>{label}</span>
+              </button>
+            )
+          })}
+        </div>
       </div>
 
       {/* Scrollable Inspector */}

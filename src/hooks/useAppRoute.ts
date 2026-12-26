@@ -1,20 +1,19 @@
 import { useCallback, useEffect, useState } from 'react'
 
 export interface AppRoute {
-  view: 'editor' | 'docs'
+  view: 'editor' | 'docs' | 'legal'
   slug: string
-  isDemo: boolean
 }
 
 function parseRouteFromPath(pathname: string): AppRoute {
+  if (pathname === '/privacy' || pathname === '/terms' || pathname === '/cookies') {
+    return { view: 'legal', slug: pathname.slice(1) }
+  }
   if (pathname === '/docs' || pathname.startsWith('/docs/')) {
     const slug = pathname.replace(/^\/docs\/?/, '') || 'overview'
-    return { view: 'docs', slug, isDemo: false }
+    return { view: 'docs', slug }
   }
-  if (pathname === '/demo' || pathname === '/demo/') {
-    return { view: 'editor', slug: 'overview', isDemo: true }
-  }
-  return { view: 'editor', slug: 'overview', isDemo: false }
+  return { view: 'editor', slug: 'overview' }
 }
 
 export function useAppRoute() {

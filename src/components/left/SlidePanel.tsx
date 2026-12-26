@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Bookmark, Grid2x2, RefreshCw, Shuffle, Sparkles, Trash2 } from 'lucide-react'
+import { Grid2x2, RefreshCw, Shuffle, Sparkles } from 'lucide-react'
+import { ColorPickerPopover } from '@/components/ColorPickerPopover'
 import type { SavedPreset } from '@/hooks/useEditorState'
 import type { BackgroundConfig } from '@/types/editor'
 import { buildMagicPresets } from '@/utils/extractColors'
@@ -19,25 +20,14 @@ interface SlidePanelProps {
 export function SlidePanel({
   background,
   hasUploadedImage,
-  savedPresets,
-  onSavePreset,
-  onApplyPreset,
-  onDeletePreset,
   onUpdateBackground,
   onUpdateMagicColor,
   onReextractColors,
 }: SlidePanelProps) {
-  const [presetName, setPresetName] = useState('')
+  const [picker, setPicker] = useState<{ index: number; rect: DOMRect } | null>(null)
   const variant = ((background.magicVariant ?? 0) % 5 + 5) % 5
   const magicPresets = buildMagicPresets(background.magicColors, variant)
   const nextVariant = (variant + 1) % 5
-
-  const handleSavePreset = () => {
-    const trimmed = presetName.trim()
-    if (!trimmed) return
-    onSavePreset(trimmed)
-    setPresetName('')
-  }
 
   return (
     <div className="space-y-5">
@@ -68,7 +58,7 @@ export function SlidePanel({
                 : 'border-white/[0.06] bg-white/[0.03] text-neutral-400 hover:bg-white/[0.06]'
             }`}
           >
-            <Sparkles className="h-4 w-4 text-pink-400" />
+            <Sparkles className="h-4 w-4 text-neutral-200" />
             <span>Magic</span>
           </button>
         </div>
@@ -79,7 +69,7 @@ export function SlidePanel({
         <div className="mb-2 flex items-center justify-between">
           <span className="flex items-center gap-1.5 text-xs font-medium text-neutral-300">
             <span>Magic</span>
-            <Sparkles className="h-3.5 w-3.5 text-pink-400" />
+            <Sparkles className="h-3.5 w-3.5 text-neutral-400" />
           </span>
 
           {hasUploadedImage && (
@@ -100,21 +90,24 @@ export function SlidePanel({
             {/* Editable 8-color palette capsule */}
             <div className="mb-3 flex h-6 overflow-hidden rounded-full border border-white/15 bg-white/[0.03] p-0.5">
               {background.magicColors.map((hex, index) => (
-                <label
+                <button
                   key={index}
+                  type="button"
                   title={`Color ${index + 1}: ${hex} (click to edit)`}
+                  onClick={(e) => setPicker({ index, rect: e.currentTarget.getBoundingClientRect() })}
                   className="relative h-full flex-1 cursor-pointer transition-transform first:rounded-l-full last:rounded-r-full hover:z-10 hover:scale-y-110"
                   style={{ backgroundColor: hex }}
-                >
-                  <input
-                    type="color"
-                    value={hex}
-                    onChange={(e) => onUpdateMagicColor(index, e.target.value)}
-                    className="sr-only"
-                  />
-                </label>
+                />
               ))}
             </div>
+            {picker && (
+              <ColorPickerPopover
+                value={background.magicColors[picker.index] ?? '#ffffff'}
+                anchorRect={picker.rect}
+                onChange={(hex) => onUpdateMagicColor(picker.index, hex)}
+                onClose={() => setPicker(null)}
+              />
+            )}
 
             {/* 16 Magic backgrounds — hover any gradient card to rotate corners (5 variants) */}
             <div className="grid grid-cols-4 gap-2">
@@ -180,61 +173,6 @@ export function SlidePanel({
           onChange={(e) => onUpdateBackground({ padding: Number(e.target.value) })}
           className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-white"
         />
-      </div>
-
-      {/* Saved Presets */}
-      <div className="space-y-2 border-t border-white/[0.06] pt-4">
-        <span className="flex items-center gap-1.5 text-xs font-medium text-neutral-400">
-          <Bookmark className="h-3.5 w-3.5" />
-          <span>Saved presets</span>
-        </span>
-        <div className="flex gap-1.5">
-          <input
-            type="text"
-            value={presetName}
-            aria-label="Preset name"
-            placeholder="Preset name..."
-            onChange={(e) => setPresetName(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') handleSavePreset()
-            }}
-            className="min-w-0 flex-1 rounded-lg border border-white/[0.08] bg-white/[0.04] px-2.5 py-1.5 text-[11px] text-neutral-100 placeholder:text-neutral-500 focus:border-white/30 focus:outline-none"
-          />
-          <button
-            type="button"
-            disabled={!presetName.trim()}
-            onClick={handleSavePreset}
-            className="rounded-lg bg-white/[0.1] px-2.5 py-1.5 text-[11px] font-medium text-neutral-100 transition-colors hover:bg-white/[0.16] disabled:opacity-40"
-          >
-            Save
-          </button>
-        </div>
-        {savedPresets.length > 0 && (
-          <div className="space-y-1">
-            {savedPresets.map((preset) => (
-              <div
-                key={preset.id}
-                className="flex items-center gap-1 rounded-lg border border-white/[0.06] bg-white/[0.03] px-2 py-1"
-              >
-                <button
-                  type="button"
-                  onClick={() => onApplyPreset(preset)}
-                  className="min-w-0 flex-1 truncate text-left text-[11px] text-neutral-200 hover:text-white"
-                >
-                  {preset.name}
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Delete preset ${preset.name}`}
-                  onClick={() => onDeletePreset(preset.id)}
-                  className="rounded p-1 text-neutral-500 hover:bg-white/[0.08] hover:text-red-400"
-                >
-                  <Trash2 className="h-3 w-3" />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
     </div>
   )

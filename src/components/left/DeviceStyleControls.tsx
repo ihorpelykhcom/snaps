@@ -4,6 +4,7 @@ import {
   VIRTUAL_MODELS,
 } from '@/data/presets'
 import type { DeviceItem } from '@/types/editor'
+import { resolveMockupUrl } from '@/utils/mockupUrl'
 
 interface DeviceStyleControlsProps {
   selected: DeviceItem
@@ -39,7 +40,7 @@ export function DeviceStyleControls({ selected, onUpdateDevice }: DeviceStyleCon
                 >
                   <div className="flex h-10 w-full items-center justify-center overflow-hidden rounded-md bg-neutral-900/70 p-1">
                     <img
-                      src={variant.imageSrc}
+                      src={resolveMockupUrl(variant.imageSrc)}
                       alt={variant.label}
                       className="h-full w-full object-contain"
                       loading="lazy"

@@ -13,20 +13,46 @@ import type { LeftTab } from '@/types/editor'
 import { pickPrimaryPaletteImageUrl } from '@/utils/deviceLayout'
 import { buildSharePresetUrl } from '@/utils/sharePreset'
 
+const LEFT_STORAGE_KEY = 'snaps-left-open'
+const RIGHT_STORAGE_KEY = 'snaps-right-open'
+
+function readStoredSidebar(key: string, fallback: boolean): boolean {
+  if (typeof window === 'undefined') return fallback
+  const saved = window.localStorage.getItem(key)
+  if (saved === 'true') return true
+  if (saved === 'false') return false
+  return fallback
+}
+
 const DocsPage = lazy(() =>
   import('@/features/docs/DocsPage').then((m) => ({ default: m.DocsPage })),
+)
+const LegalPage = lazy(() =>
+  import('@/features/legal/LegalPage').then((m) => ({ default: m.LegalPage })),
 )
 
 export function App() {
   const { route, navigate } = useAppRoute()
-  const editor = useEditorState(route.isDemo)
+  const editor = useEditorState()
 
   const [activeTab, setActiveTab] = useState<LeftTab>('slide')
-  const [leftOpen, setLeftOpen] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 960 : true))
-  const [rightOpen, setRightOpen] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1200 : true))
+  const [leftOpen, setLeftOpen] = useState(() =>
+    readStoredSidebar(LEFT_STORAGE_KEY, typeof window !== 'undefined' ? window.innerWidth >= 960 : true),
+  )
+  const [rightOpen, setRightOpen] = useState(() =>
+    readStoredSidebar(RIGHT_STORAGE_KEY, typeof window !== 'undefined' ? window.innerWidth >= 1200 : true),
+  )
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const showToast = useCallback((message: string) => setToast(message), [])
+
+  useEffect(() => {
+    window.localStorage.setItem(LEFT_STORAGE_KEY, String(leftOpen))
+  }, [leftOpen])
+
+  useEffect(() => {
+    window.localStorage.setItem(RIGHT_STORAGE_KEY, String(rightOpen))
+  }, [rightOpen])
 
   useEffect(() => {
     if (!toast) return
@@ -87,6 +113,39 @@ export function App() {
     }
   }, [editor.state, showToast])
 
+  useEffect(() => {
+    const resetDrag = () => {
+      dragDepthRef.current = 0
+      ui.setIsDraggingOver(false)
+    }
+    window.addEventListener('dragend', resetDrag)
+    window.addEventListener('blur', resetDrag)
+    return () => {
+      window.removeEventListener('dragend', resetDrag)
+      window.removeEventListener('blur', resetDrag)
+    }
+  }, [ui])
+
+  if (route.view === 'legal') {
+    const legalType =
+      route.slug === 'terms' || route.slug === 'cookies' ? route.slug : 'privacy'
+    return (
+      <Suspense
+        fallback={
+          <div className="flex h-screen w-screen items-center justify-center bg-[#09090b] text-xs text-neutral-500">
+            Loading legal notice...
+          </div>
+        }
+      >
+        <LegalPage
+          type={legalType}
+          onSelectPath={(path) => navigate(path)}
+          onBackToEditor={() => navigate('/')}
+        />
+      </Suspense>
+    )
+  }
+
   if (route.view === 'docs') {
     return (
       <Suspense
@@ -99,6 +158,7 @@ export function App() {
         <DocsPage
           slug={route.slug}
           onSelectSlug={(slug) => navigate(`/docs/${slug}`)}
+          onSelectLegal={(path) => navigate(path)}
           onBackToEditor={() => navigate('/')}
         />
       </Suspense>
@@ -115,7 +175,7 @@ export function App() {
     fittedWidth !== undefined ? Math.floor(fittedWidth / targetRatio) : undefined
 
   return (
-    <div className="flex h-screen w-screen gap-2.5 overflow-hidden bg-[#08080a] p-2.5 text-neutral-100 select-none">
+    <div className="studio-stage flex h-screen w-screen gap-3 overflow-hidden p-3 text-neutral-100 select-none">
       <MobileGate
         onOpenDocs={() => navigate('/docs/overview')}
         onCopyShareLink={() => void handleCopyShareLink()}
@@ -192,18 +252,13 @@ export function App() {
         <TopBar
           leftOpen={leftOpen}
           rightOpen={rightOpen}
-          isDemo={route.isDemo}
           canUndo={editor.canUndo}
           canRedo={editor.canRedo}
           toast={toast}
           onToggleLeft={() => setLeftOpen((v) => !v)}
           onToggleRight={() => setRightOpen((v) => !v)}
           onOpenDocs={() => navigate('/docs/overview')}
-          onOpenDemo={() => {
-            editor.loadDemoShowcase()
-            navigate('/demo')
-            showToast('Loaded interactive demo showcase')
-          }}
+          onOpenLegal={() => navigate('/privacy')}
           onCopyShareLink={() => void handleCopyShareLink()}
           onUndo={editor.undo}
           onRedo={editor.redo}
@@ -215,11 +270,9 @@ export function App() {
           className="relative flex flex-1 items-center justify-center overflow-hidden px-4 py-2"
         >
           <div
-            className={`relative overflow-hidden rounded-2xl border transition-colors ${
-              ui.isDraggingOver
-                ? 'border-blue-400 ring-2 ring-blue-500/30'
-                : 'border-white/[0.08]'
-            } ${editor.state.background.kind === 'transparent' ? 'bg-checkerboard' : ''}`}
+            className={`relative overflow-hidden rounded-2xl border border-white/[0.09] shadow-[0_24px_64px_rgba(0,0,0,0.65)] ${
+              editor.state.background.kind === 'transparent' ? 'bg-checkerboard' : ''
+            }`}
             style={
               fittedWidth && fittedHeight
                 ? { width: `${fittedWidth}px`, height: `${fittedHeight}px` }
@@ -242,14 +295,6 @@ export function App() {
               onSelectCallout={() => setActiveTab('callout')}
             />
           </div>
-
-          {ui.isDraggingOver && (
-            <div className="pointer-events-none absolute inset-4 flex items-center justify-center rounded-2xl border-2 border-dashed border-blue-400/70 bg-blue-950/30 backdrop-blur-[2px]">
-              <span className="rounded-xl bg-neutral-950/90 px-4 py-2 text-sm font-medium text-blue-200">
-                Drop image onto a device
-              </span>
-            </div>
-          )}
         </div>
 
         <BottomBar

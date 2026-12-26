@@ -71,25 +71,25 @@ export function CalloutPanel({
           <button
             type="button"
             onClick={() => onAddCallout('badge')}
-            className="flex flex-col items-center gap-1.5 rounded-xl border border-white/[0.07] bg-white/[0.03] py-2.5 text-[11px] font-medium text-neutral-300 transition-colors hover:border-white/25 hover:bg-white/[0.07] hover:text-white"
+            className="flex flex-col items-center gap-1.5 rounded-xl border border-white/[0.07] bg-white/[0.03] py-2.5 text-[11px] font-medium text-neutral-300 transition-all duration-150 ease-out hover:border-white/25 hover:bg-white/[0.07] hover:text-white active:scale-[0.98]"
           >
-            <Tag className="h-4 w-4 text-emerald-400" />
+            <Tag className="h-4 w-4 text-neutral-300" />
             <span>Badge</span>
           </button>
           <button
             type="button"
             onClick={() => onAddCallout('arrow')}
-            className="flex flex-col items-center gap-1.5 rounded-xl border border-white/[0.07] bg-white/[0.03] py-2.5 text-[11px] font-medium text-neutral-300 transition-colors hover:border-white/25 hover:bg-white/[0.07] hover:text-white"
+            className="flex flex-col items-center gap-1.5 rounded-xl border border-white/[0.07] bg-white/[0.03] py-2.5 text-[11px] font-medium text-neutral-300 transition-all duration-150 ease-out hover:border-white/25 hover:bg-white/[0.07] hover:text-white active:scale-[0.98]"
           >
-            <ArrowUpRight className="h-4 w-4 text-amber-400" />
+            <ArrowUpRight className="h-4 w-4 text-neutral-300" />
             <span>Arrow</span>
           </button>
           <button
             type="button"
             onClick={() => newLogoInputRef.current?.click()}
-            className="flex flex-col items-center gap-1.5 rounded-xl border border-white/[0.07] bg-white/[0.03] py-2.5 text-[11px] font-medium text-neutral-300 transition-colors hover:border-white/25 hover:bg-white/[0.07] hover:text-white"
+            className="flex flex-col items-center gap-1.5 rounded-xl border border-white/[0.07] bg-white/[0.03] py-2.5 text-[11px] font-medium text-neutral-300 transition-all duration-150 ease-out hover:border-white/25 hover:bg-white/[0.07] hover:text-white active:scale-[0.98]"
           >
-            <ImagePlus className="h-4 w-4 text-sky-400" />
+            <ImagePlus className="h-4 w-4 text-neutral-300" />
             <span>Logo</span>
           </button>
         </div>

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   AlignCenter,
   AlignLeft,
@@ -8,6 +9,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react'
+import { ColorPickerPopover } from '@/components/ColorPickerPopover'
 import type { TextAlign, TextConfig, TextPosition } from '@/types/editor'
 
 interface TextPanelProps {
@@ -31,6 +33,7 @@ const ALIGNS: { id: TextAlign; icon: typeof AlignLeft }[] = [
 const TEXT_COLORS = ['#ffffff', '#09090b', '#e4e4e7', '#f472b6', '#60a5fa', '#fbbf24']
 
 export function TextPanel({ text, onUpdateText }: TextPanelProps) {
+  const [pickerRect, setPickerRect] = useState<DOMRect | null>(null)
   const handleLineChange = (id: string, content: string) => {
     onUpdateText({
       enabled: true,
@@ -66,7 +69,7 @@ export function TextPanel({ text, onUpdateText }: TextPanelProps) {
             onClick={() => onUpdateText({ enabled: !text.enabled, visible: true })}
             className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition-colors ${
               text.enabled
-                ? 'bg-pink-500/20 text-pink-300'
+                ? 'bg-white text-neutral-950'
                 : 'bg-white/[0.06] text-neutral-400 hover:text-white'
             }`}
           >
@@ -88,7 +91,7 @@ export function TextPanel({ text, onUpdateText }: TextPanelProps) {
             onChange={(e) =>
               onUpdateText({ enabled: true, size: Number(e.target.value) })
             }
-            className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-pink-400"
+            className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-white"
           />
         </div>
 
@@ -104,7 +107,7 @@ export function TextPanel({ text, onUpdateText }: TextPanelProps) {
                   if (!text.enabled) onUpdateText({ enabled: true, visible: true })
                 }}
                 onChange={(e) => handleLineChange(line.id, e.target.value)}
-                className="w-full rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-2 pr-8 text-xs text-neutral-100 placeholder-neutral-500 outline-none focus:border-pink-400/60"
+                className="w-full rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-2 pr-8 text-xs text-neutral-100 placeholder-neutral-500 outline-none focus:border-white/35"
               />
               {text.lines.length > 1 && (
                 <button
@@ -133,15 +136,21 @@ export function TextPanel({ text, onUpdateText }: TextPanelProps) {
       <div>
         <div className="mb-2 flex items-center justify-between">
           <span className="text-xs font-medium text-neutral-400">Color</span>
-          <label className="cursor-pointer text-[11px] text-neutral-500 hover:text-neutral-300">
+          <button
+            type="button"
+            onClick={(e) => setPickerRect(e.currentTarget.getBoundingClientRect())}
+            className="cursor-pointer text-[11px] text-neutral-400 transition-colors hover:text-white"
+          >
             Custom
-            <input
-              type="color"
+          </button>
+          {pickerRect && (
+            <ColorPickerPopover
               value={text.color}
-              onChange={(e) => onUpdateText({ enabled: true, color: e.target.value })}
-              className="sr-only"
+              anchorRect={pickerRect}
+              onChange={(hex) => onUpdateText({ enabled: true, color: hex })}
+              onClose={() => setPickerRect(null)}
             />
-          </label>
+          )}
         </div>
         <div className="grid grid-cols-6 gap-1.5">
           {TEXT_COLORS.map((c) => (

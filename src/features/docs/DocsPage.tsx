@@ -13,12 +13,13 @@ import { DocContentViewer } from './DocContentViewer'
 interface DocsPageProps {
   slug: string
   onSelectSlug: (slug: string) => void
+  onSelectLegal: (path: string) => void
   onBackToEditor: () => void
 }
 
-const API_ORIGIN = 'https://snaps.ihorpelykh.com'
+const API_ORIGIN = 'https://services.api.ihorcore.com'
 
-export function DocsPage({ slug, onSelectSlug, onBackToEditor }: DocsPageProps) {
+export function DocsPage({ slug, onSelectSlug, onSelectLegal, onBackToEditor }: DocsPageProps) {
   const index = Math.max(
     0,
     DOCS_ARTICLES.findIndex((a) => a.slug === slug),
@@ -130,7 +131,7 @@ export function DocsPage({ slug, onSelectSlug, onBackToEditor }: DocsPageProps) 
         </nav>
 
         {/* Footer */}
-        <div className="border-t border-white/[0.06] p-3">
+        <div className="space-y-1.5 border-t border-white/[0.06] p-3">
           <a
             href={`${API_ORIGIN}/v1/openapi.json`}
             target="_blank"
@@ -141,6 +142,40 @@ export function DocsPage({ slug, onSelectSlug, onBackToEditor }: DocsPageProps) 
             <span>OpenAPI JSON</span>
             <ExternalLink className="ml-auto h-3 w-3 opacity-60" />
           </a>
+          <nav aria-label="Legal links" className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 px-1 pt-1 text-[10px] text-neutral-500">
+            <a
+              href="/privacy"
+              onClick={(e) => {
+                e.preventDefault()
+                onSelectLegal('/privacy')
+              }}
+              className="hover:text-neutral-200"
+            >
+              Privacy
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href="/terms"
+              onClick={(e) => {
+                e.preventDefault()
+                onSelectLegal('/terms')
+              }}
+              className="hover:text-neutral-200"
+            >
+              Terms
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href="/cookies"
+              onClick={(e) => {
+                e.preventDefault()
+                onSelectLegal('/cookies')
+              }}
+              className="hover:text-neutral-200"
+            >
+              Cookies
+            </a>
+          </nav>
         </div>
       </aside>
 

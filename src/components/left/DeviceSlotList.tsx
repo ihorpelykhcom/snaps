@@ -1,6 +1,7 @@
 import { ArrowLeftRight, LayoutGrid, Plus } from 'lucide-react'
 import { findCatalogVariant, getModelLabel } from '@/data/presets'
 import type { DeviceItem } from '@/types/editor'
+import { resolveMockupUrl } from '@/utils/mockupUrl'
 
 interface DeviceSlotListProps {
   devices: DeviceItem[]
@@ -56,7 +57,7 @@ export function DeviceSlotList({
             >
               {variant ? (
                 <img
-                  src={variant.imageSrc}
+                  src={resolveMockupUrl(variant.imageSrc)}
                   alt={getModelLabel(dev.modelId)}
                   className="h-9 w-full object-contain"
                   loading="lazy"
