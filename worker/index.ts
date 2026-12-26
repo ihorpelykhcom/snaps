@@ -101,6 +101,24 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS })
     }
 
+    if (url.pathname.startsWith('/v1/snaps/')) {
+      const targetUrl = `https://services.api.ihorcore.com${url.pathname}${url.search}`
+      const headers = new Headers(request.headers)
+      const cfIp = request.headers.get('CF-Connecting-IP')
+      if (cfIp) headers.set('X-Real-IP', cfIp)
+      headers.set('X-Forwarded-Host', url.hostname)
+      headers.set('X-Forwarded-Proto', 'https')
+      headers.delete('host')
+      const init: RequestInit = { method: request.method, headers, redirect: 'manual' }
+      if (request.method !== 'GET' && request.method !== 'HEAD') {
+        init.body = request.body
+      }
+      const upstreamRes = await fetch(targetUrl, init)
+      const resHeaders = new Headers(upstreamRes.headers)
+      for (const [k, v] of Object.entries(SECURITY_HEADERS)) resHeaders.set(k, v)
+      return new Response(upstreamRes.body, { status: upstreamRes.status, headers: resHeaders })
+    }
+
     if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname.startsWith('/mockups/')) {
       if (env.MOCKUPS) {
         let key: string
